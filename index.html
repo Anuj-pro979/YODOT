@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Code Editor Pro</title>
+  <link rel="stylesheet" href="https://unpkg.com/xterm@4.19.0/css/xterm.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="editor-styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="sidebar-header">
+      <span style="text-transform:uppercase;font-size:10px;color:#888;">Explorer</span>
+      <div class="header-icons">
+        <i class="fas fa-file" title="New File" onclick="openModal()"></i>
+        <i class="fas fa-folder" title="New Folder"></i>
+        <i class="fas fa-sync" title="Refresh" onclick="location.reload()"></i>
+        <i class="fas fa-ellipsis-h" title="More"></i>
+      </div>
+    </div>
+    
+    <div class="folder-section">
+      <div class="folder-item expanded" onclick="toggleFolder(this)">
+        <i class="fas fa-chevron-down"></i>
+        <i class="fas fa-folder-open"></i>
+        <span>project</span>
+      </div>
+      <div class="folder-content" id="fileList"></div>
+    </div>
+  </div>
+  
+  <!-- Main Editor Area -->
+  <div id="editor-area">
+    <div id="tabs"></div>
+    <div id="editor-wrapper">
+      <div id="editor"></div>
+      
+      <!-- Preview Panel (Side by Side) -->
+      <div id="preview-panel">
+        <div class="preview-header">
+          <span><i class="fas fa-globe"></i> Live Preview</span>
+          <div>
+            <i class="fas fa-sync" title="Refresh" onclick="buildPreview()"></i>
+            <i class="fas fa-times" title="Close" onclick="closePreview()"></i>
+          </div>
+        </div>
+        <iframe id="preview"></iframe>
+      </div>
+    </div>
+    
+    <!-- Bottom Panel -->
+    <div id="bottom-panel">
+      <div class="panel-tabs">
+        <div class="panel-tab" onclick="switchPanel('problems')">
+          <i class="fas fa-exclamation-triangle"></i> PROBLEMS
+        </div>
+        <div class="panel-tab active" onclick="switchPanel('terminal')">
+          <i class="fas fa-terminal"></i> TERMINAL
+        </div>
+        <div class="panel-tab" onclick="switchPanel('console')">
+          <i class="fas fa-bug"></i> DEBUG CONSOLE
+        </div>
+        <div class="panel-controls">
+          <i class="fas fa-plus" title="New Terminal" onclick="term.clear()"></i>
+          <i class="fas fa-chevron-up" title="Toggle Panel" onclick="toggleBottomPanel()"></i>
+          <i class="fas fa-times" title="Close Panel" onclick="closeBottomPanel()"></i>
+        </div>
+      </div>
+      
+      <div id="terminal-header">
+        <div class="terminal-tabs">
+          <div class="terminal-tab active">
+            <i class="fas fa-terminal"></i> cmd
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        <div class="terminal-actions">
+          <i class="fas fa-trash" title="Clear" onclick="term.clear()"></i>
+          <i class="fas fa-arrows-alt" title="Maximize" onclick="maximizeTerminal()"></i>
+        </div>
+      </div>
+      
+      <div id="terminal-container">
+        <div id="terminal"></div>
+      </div>
+      
+      <div id="console-container" style="display:none;">
+        <div id="console"></div>
+      </div>
+      
+      <div id="problems-container" style="display:none;">
+        <div style="padding:12px;color:#888;">No problems detected</div>
+      </div>
+    </div>
+    
+    <!-- Status Bar -->
+    <div id="status">
+      <div class="status-left">
+        <span class="status-item"><i class="fas fa-times-circle"></i> 0</span>
+        <span class="status-item"><i class="fas fa-exclamation-triangle"></i> 0</span>
+      </div>
+      <div class="status-right">
+        <span class="status-item" id="cursor-pos">Ln 1, Col 1</span>
+        <span class="status-item">Spaces: 2</span>
+        <span class="status-item">UTF-8</span>
+        <span class="status-item">CRLF</span>
+        <span class="status-item" id="file-lang">HTML</span>
+        <span class="status-item"><i class="fas fa-check"></i> Prettier</span>
+        <button class="run-btn" onclick="togglePreview()"><i class="fas fa-play"></i> Run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <h3>Create New File</h3>
+      <input type="text" id="newFileName" placeholder="e.g., app.js, style.css, page.html" />
+      <div class="modal-btns">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addNewFile()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="renameModal">
+    <div class="modal-content">
+      <h3>Rename File</h3>
+      <input type="text" id="renameFileName" placeholder="New filename" />
+      <div class="modal-btns">
+        <button class="btn btn-secondary" onclick="closeRenameModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmRename()">Rename</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="contextMenu" class="context-menu">
+    <div class="context-item" onclick="renameFile()"><i class="fas fa-edit"></i> Rename</div>
+    <div class="context-item" onclick="deleteFile()"><i class="fas fa-trash"></i> Delete</div>
+    <div class="context-item" onclick="duplicateFile()"><i class="fas fa-copy"></i> Duplicate</div>
+  </div>
+
+  <script src="https://unpkg.com/xterm@4.19.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.34.0/min/vs/loader.js"></script>
+  <script src="editor-main.js"></script>
+</body>
+</html>
